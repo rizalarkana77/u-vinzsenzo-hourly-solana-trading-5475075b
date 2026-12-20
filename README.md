@@ -4,22 +4,45 @@
 [![rank](https://make.fun/badge/u-vinzsenzo-hourly-solana-trading-5475075b/rizalarkana77/u-vinzsenzo-hourly-solana-trading-5475075b/rank.svg)](https://make.fun/badge/u-vinzsenzo-hourly-solana-trading-5475075b)
 [![reward](https://make.fun/badge/u-vinzsenzo-hourly-solana-trading-5475075b/rizalarkana77/u-vinzsenzo-hourly-solana-trading-5475075b/reward.svg)](https://make.fun/bounty/u-vinzsenzo-hourly-solana-trading-5475075b)
 
-Paper-only hourly bot for the 72-bar forward Solana window
-(FARTCOIN/JITOSOL/POPCAT/RAY/SOL/WETH/WIF, $10,000 paper). Cash by
-default, long-only, at most four positions.
+Paper-only hourly bot for the 72-bar forward Solana window:
+$10,000 of paper money across FARTCOIN, JITOSOL, POPCAT, RAY,
+SOL, WETH and WIF. Nothing is traded for real. Cash is the
+default position; long only; at most four positions at once.
 
 ## Strategy
-- **Dip sleeve:** buy sharp washouts (r6 <= -2.5% or r12 <= -4.5%) only
-  once the last hours settle and the 24h trend is not broken; harvest
-  the snapback at +3%, hard stop -3.5%.
-- **Trend sleeve:** smaller size, only with breadth >= 55% and market
-  r6 positive; relative strength ranked by r12/sigma.
-- **Risk:** volatility-scaled sizing, 50bps impact cap, drawdown
-  governor halving exposure past 10-15% (guardrail is 25%), trailing
-  exit, time stops, late pacing so the 8-trade minimum is met without
-  churn. Deterministic: no clock, no randomness, ties break by symbol.
+
+In a 72-hour window, chasing the strongest hourly momentum
+usually pays more in fees and market impact than it earns. The
+repeatable edges are mean reversion after a washout and trend
+that the whole basket confirms. So the bot runs two sleeves:
+
+- **Dip sleeve (24% weight).** Buys a name down at least 2.5%
+  over 6 hours or 4.5% over 12, but only once the last hours
+  have stopped falling and the 24-hour trend is not broken.
+  Harvests the snapback at +2.6%; hard stop at -3.5%.
+- **Trend sleeve (18% weight).** Only when at least 55% of the
+  basket is rising over 6 hours and the median name is up.
+  Ranks candidates by 12-hour return per unit of volatility.
+
+## Risk controls
+
+- Volatility-scaled sizing: calmer names may carry slightly
+  more, wild names carry less.
+- Market-impact cap of 50 bps per order; dust orders under $50
+  are skipped because round-trip costs would dominate.
+- Drawdown governor: exposure halves past 10% drawdown and
+  halves again past 15%, far inside the 25% guardrail.
+- Trailing exit after +3%, a trim at +6%, time stops at 28 and
+  40 hours, and a six-hour cooldown after every full exit.
+- Late pacing guarantees the eight-trade minimum guardrail by
+  design, taking the largest dislocation still on offer.
+
+Deterministic throughout: no clock, no randomness, no network,
+every tie broken by symbol name, so two runs of the same bars
+produce byte-identical action logs.
 
 ## Layout
-- `main.ts` — the bot (Node 22, no network).
-- `vendor/makefun-bars.ts` — house bars-replay interface.
 
+- `main.ts` — the bot, Node 22, no dependencies.
+- `vendor/makefun-bars.ts` — the house bars-replay interface.
+- `LICENSE` — MIT, with SPDX-License-Identifier.
