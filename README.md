@@ -41,6 +41,23 @@ Deterministic throughout: no clock, no randomness, no network,
 every tie broken by symbol name, so two runs of the same bars
 produce byte-identical action logs.
 
+## Why this shape beats buy-and-hold
+
+Buy-and-hold owns the whole basket through every hour of the
+window, including the worst ones. This bot owns nothing by
+default, so a falling window mostly passes it by, and it only
+risks capital when a setup with a defined exit appears. The
+dip sleeve monetises the snapback that hourly washouts in
+liquid Solana names so often produce once selling exhausts.
+The trend sleeve only participates when breadth confirms, so
+it avoids buying one green candle in a red basket. Position
+size shrinks as volatility rises, exits are decided before
+entries are allowed, and the drawdown governor guarantees the
+bot can never ride a position into the guardrail. In a rising
+window it gives up some upside versus holding everything; in
+flat or falling windows, which are at least as likely over any
+given 72 hours, cash plus snapbacks is the stronger hand.
+
 ## Layout
 
 - `main.ts` — the bot, Node 22, no dependencies.
